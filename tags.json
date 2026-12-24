@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "handz",
+  "kind": "instrument",
+  "style": "physical-modeling",
+  "family": "Synth",
+  "tags": [
+    "percussion",
+    "drums",
+    "groove",
+    "sequencer",
+    "lo-fi"
+  ],
+  "clap": [
+    "instrument",
+    "drum-machine",
+    "stereo"
+  ],
+  "vst3": "Instrument|Drum"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Handz",
+  "manufacturer": "GreasyCratez",
+  "author": "GreasyCratez",
+  "version": "0.1.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Hndz",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Drums",
+  "file32": "VST/handz-arm32.so",
+  "file64": "VST/handz-arm64.so",
+  "description": "Modelled hand percussion: four seats at the table, twenty-five instruments from conga, djembe and tabla to udu, cajon, shakers, bells and hand claps, each with four strokes worked out from how the hand meets it. Sixteen pads are the whole table. Touch the skins on the screen, press them to bend them, roll, flam, and let the circle play along in any of twenty-four grooves.",
+  "url": "https://greasy.wtf/cratez",
+  "license": "MIT"
+}

@@ -1,0 +1,240 @@
+{
+ "Warm Circle": {
+  "volume": -0.9,
+  "glevel": 6.0
+ },
+ "Porch Bongos": {
+  "volume": 2.1,
+  "glevel": 5.5
+ },
+ "Keherwa Evening": {
+  "volume": 2.1
+ },
+ "Ayoub Turning": {
+  "volume": 2.1
+ },
+ "Cajon At The Bar": {
+  "volume": 2.1,
+  "glevel": 4.4
+ },
+ "Rumba Street": {
+  "volume": 2.1,
+  "glevel": 1.1
+ },
+ "Riverbank Cumbia": {
+  "volume": 2.1,
+  "glevel": 1.7
+ },
+ "Tabla Under Fingers": {
+  "volume": -1.7
+ },
+ "Three Heads Ringing": {
+  "volume": 1.0
+ },
+ "Everyone Clap": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Little Parade": {
+  "volume": 2.1,
+  "glevel": 1.6
+ },
+ "Dunun Bass Line": {
+  "volume": 1.8
+ },
+ "Hold And Tremble": {
+  "volume": -3.5
+ },
+ "Under Your Beat": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Dusty Loft Congas": {
+  "volume": 2.1,
+  "glevel": 3.0
+ },
+ "Echo Hands": {
+  "volume": -0.6,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Afternoon Tumbao": {
+  "volume": 2.1,
+  "glevel": 5.6
+ },
+ "Village Djembe": {
+  "volume": 2.1
+ },
+ "Desert Maqsum": {
+  "volume": 2.1,
+  "glevel": 2.2
+ },
+ "Frame Drum Walk": {
+  "volume": 2.1,
+  "glevel": 2.8
+ },
+ "Rumba On The Box": {
+  "volume": 2.1,
+  "glevel": 1.3
+ },
+ "Son In The Shade": {
+  "volume": 2.1,
+  "glevel": 1.9
+ },
+ "Pocket Claps": {
+  "volume": 2.1,
+  "glevel": 3.0
+ },
+ "Sliding Bass Skin": {
+  "volume": -0.6
+ },
+ "Sleigh Night": {
+  "volume": 2.1
+ },
+ "Snap And Box": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Tuned Tabla Keys": {
+  "volume": -1.5
+ },
+ "Claves Melody": {
+  "volume": 2.1,
+  "glevel": 1.6
+ },
+ "Flam Parade": {
+  "volume": 2.1
+ },
+ "Shakers With Song": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Cellar Tape Cajon": {
+  "volume": 2.1,
+  "glevel": 1.8
+ },
+ "Cloth On The Heads": {
+  "volume": 2.1,
+  "glevel": 6.0
+ },
+ "Three Congas Low": {
+  "volume": 2.1,
+  "glevel": 1.8
+ },
+ "Deep Dunun Walk": {
+  "volume": -1.3
+ },
+ "Courtyard Baladi": {
+  "volume": 2.1
+ },
+ "Carnival Sidewalk": {
+  "volume": 2.1,
+  "glevel": 1.7
+ },
+ "Balcony Bossa": {
+  "volume": 0.8
+ },
+ "Bell And Barrel": {
+  "volume": 1.0
+ },
+ "Slow Heartbeat": {
+  "volume": 2.1
+ },
+ "Talking Drum Chat": {
+  "volume": 2.1
+ },
+ "Metal Drawer": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Shaker Drawer": {
+  "volume": 2.1,
+  "glevel": 1.2
+ },
+ "Conga Melody": {
+  "volume": 2.1,
+  "glevel": 1.2
+ },
+ "Bell Tree Keys": {
+  "volume": 2.1
+ },
+ "Lazy Grace Notes": {
+  "volume": 2.1,
+  "glevel": 5.6
+ },
+ "Busy Circle": {
+  "volume": 2.1
+ },
+ "Driven Skins": {
+  "volume": -1.1
+ },
+ "Hard Hands Bright": {
+  "volume": 0.4,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Small Bongo Talk": {
+  "volume": 2.0,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Night Teental": {
+  "volume": -0.6
+ },
+ "Saidi Procession": {
+  "volume": 2.1
+ },
+ "Little Samba": {
+  "volume": 2.1,
+  "glevel": 2.0
+ },
+ "Six Eight Drift": {
+  "volume": 2.1
+ },
+ "Bembe Fire": {
+  "volume": 1.5
+ },
+ "Rain On The Lid": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Clay Pot Evening": {
+  "volume": 0.8
+ },
+ "Wood Drawer": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Morning Table": {
+  "volume": 2.1
+ },
+ "Pot Bass Keys": {
+  "volume": -0.1
+ },
+ "Press To Thunder": {
+  "volume": 2.1
+ },
+ "Follow The Song": {
+  "volume": 2.1,
+  "glevel": 6.0,
+  "squeeze": 55
+ },
+ "Sparse And Wide": {
+  "volume": 2.1,
+  "glevel": 4.3
+ },
+ "Stairwell": {
+  "volume": 1.0
+ },
+ "Soft Felt Night": {
+  "volume": 2.1,
+  "glevel": 5.4
+ }
+}
