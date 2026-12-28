@@ -5,7 +5,7 @@ column of each parameter, and src/hz_params.h for the engine. tools/make_skin.py
 """
 import json, pathlib
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 UID = "Hndz"
 DESCRIPTION = ("Modelled hand percussion: four seats at the table, twenty-five instruments from conga, djembe and tabla to "
                "udu, cajon, shakers, bells and hand claps, each with four strokes worked out from how the hand meets it. "
@@ -192,13 +192,24 @@ add("pady", "Finger Y", 0, 0, 1, "", dec=4)
 for _s in SEATS:
     add("rip" + _s.lower(), "Ripple " + _s, 0, 0, 1, "")
 
+# Remap (the PADS page), after everything before it. "learn": 0 nothing, 1..16 waiting for a pad for that sound, 17 reset all.
+# "pad..": only shows which pad plays a sound; the map itself is in the plugin's state (and pads.dat beside the plugin).
+# Sound n is what note 36+n plays as built: column = seat, rows from the bottom = Low, Open, Slap, Ghost.
+ART_NAMES = [s + " " + k for k in ["Low", "Open", "Slap", "Ghost"] for s in SEATS]
+NO_PAD = 128
+page("PADS")
+col("PADS")
+choice("learn", "Learn", ["Off"] + ART_NAMES + ["Reset All"], 0)
+for _k, _n in enumerate(ART_NAMES):
+    add("pad" + str(_k), "Pad " + _n, 36 + _k, 0, NO_PAD, "", "int")
+
 ID = {p[0]: i for i, p in enumerate(params)}
 assert len(ID) == len(params)
 for _cols in pages.values():
     for _, s in _cols:
         s[:] = [ID[x[1]] if isinstance(x, tuple) else x for x in s]
 SOUND = ID["padx"]
-TABS = [("PLAY", 0, 0), ("SEATS", 0, 1), ("SKIN", 1, 0), ("PRESS", 1, 1), ("CIRCLE", 2, 0), ("TABLE", 3, 0), ("COLOUR", 4, 0), ("SPACE", 4, 1)]
+TABS = [("PLAY", 0, 0), ("SEATS", 0, 1), ("SKIN", 1, 0), ("PRESS", 1, 1), ("CIRCLE", 2, 0), ("TABLE", 3, 0), ("COLOUR", 4, 0), ("SPACE", 4, 1), ("PADS", 5, 0)]
 
 
 def generate():

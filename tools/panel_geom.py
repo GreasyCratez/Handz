@@ -97,6 +97,7 @@ SUBTITLE = {
     "TABLE": "the table and the microphones",
     "COLOUR": "drive and an old tape",
     "SPACE": "room, echo and output",
+    "PADS": "tap a sound, then hit the pad you want for it",
 }
 NOTES = {
     "TABLE": [(2, "THE PADS", ["Sixteen pads are the whole table. Column = seat A B C D.",
@@ -144,9 +145,19 @@ def columns(page):
     """[(caption, frame rectangle, [(parameter index, cell rectangle)])] for a page's Q-Link columns."""
     x0, w, gap = columns_x(page)
     out = []
-    for c, (caption, ids) in enumerate(panel.pages[page]):
+    for c, (caption, ids) in enumerate([] if page == "PADS" else panel.pages[page]):      # PADS: tiles(), no knobs
         x = x0 + (w + gap) * c
         out.append((caption, (x, COL_TOP, x + w, COL_BOT), [(i, cell_rect(page, c, r)) for r, i in enumerate(ids)]))
+    return out
+
+
+def tiles():
+    """PADS: the sixteen pads as they lie (column = seat, Low at the bottom), then Reset All. [(tile, glass)], by sound."""
+    out = []
+    for n in range(17):
+        c, r = (n % 4, 3 - n // 4) if n < 16 else (4, 3)
+        x, y = 46 + 239 * c, 68 + 139 * r
+        out.append(((x, y, x + 232, y + 132), (x + 26, y + 66, x + 206, y + 122)))
     return out
 
 

@@ -20,6 +20,8 @@
 //     COLOUR  drive, tone, squeeze; tape
 //     SPACE   room, echo, output
 //   After the sound: Finger X / Y (where the screen is touched) and one ripple lamp a seat.
+//   Last, the PADS page: Learn (which sound waits for a pad) and a read-out a sound. The pad map (gc_padmap.h) translates
+//   incoming MIDI notes only; it is saved in the project and in pads.dat beside the plugin.
 //
 // Realtime: no allocation, locks, files or logging in process(). Everything is built in the constructor and prepare().
 #include "hz_drums.h"
@@ -28,6 +30,8 @@
 #include "hz_params.h"
 #include "hz_bank.h"
 #include "gc_preset_report.h"
+#include "gc_padmap.h"
+#include "mpc_resources.h"
 
 #include <atomic>
 #include <memory>
@@ -53,6 +57,10 @@ class Handz : public mpc::Plugin {
     static constexpr int MIC = 8192;
     float micBuf[MIC] = {}, lowL = 0, lowR = 0, closeG = 0, roomG = 0, micAge[4] = {};
     int micW = 0;
+    // the PADS page
+    static constexpr int SOUNDS = 16;
+    gc::PadMap pads;
+    int learnLeft = 0, learnFor = 0;
 
     static mpc::PluginInfo infoForHost() {
         mpc::PluginInfo i;
@@ -60,7 +68,7 @@ class Handz : public mpc::Plugin {
         i.vendor = "GreasyCratez";
         i.isInstrument = true;
         i.uniqueId = MPC_FOURCC('H', 'n', 'd', 'z');     // == "uid" in plugin.json
-        i.version = 1000;                               // 0.1.0 = X*10000 + Y*1000 + Z*10
+        i.version = 2000;                               // 0.2.0 = X*10000 + Y*1000 + Z*10
         i.numInputs = 0;
         i.numOutputs = 2;
         i.tailSamples = 441000;
@@ -137,14 +145,33 @@ class Handz : public mpc::Plugin {
         }
     }
 
+    // ---- the PADS page -----------------------------------------------------------------------------------------
+    void turn(int j, int value) { if (whole(get(j)) != value) { set(j, float(value)); notifyHostParameterChanged(j); } }
+    void stopLearning(float* p) { turn(klearn, 0); p[klearn] = 0; learnFor = 0; }
+    void letGo() { for (auto& k : player->held) k.on = false; }          // a held pad's note-off may no longer match
+    void waiting(float* p, int frames) {
+        const int learn = whole(p[klearn]);
+        if (learn > SOUNDS) { pads.reset(); letGo(); stopLearning(p); }                  // Reset All
+        else if (learn != learnFor) { learnFor = learn; learnLeft = int(10 * sr); }
+        else if (learnFor > 0 && (learnLeft -= frames) <= 0) stopLearning(p);            // forgotten: the next hit is just a hit
+    }
+    void showPads() { for (int a = 0; a < SOUNDS; a++) turn(kpad0 + a, pads.padOf(a)); }
+
     // ---- MIDI --------------------------------------------------------------------------------------------------
-    void midi(const mpc::MidiEvent& e) {
+    void midi(const mpc::MidiEvent& e, float* p) {
         const int ch = e.channel();
-        if (e.isNoteOn()) { player->noteOn(ch, e.note() & 127, float(e.velocity()) / 127.0f); return; }
-        if (e.isNoteOff()) { player->release(ch, e.note() & 127); return; }
+        if (e.isNoteOn()) {
+            const int raw = e.note() & 127, learn = whole(p[klearn]);
+            if (learn >= 1 && learn <= SOUNDS && raw != 34 && raw != 35) {      // 34 and 35 stay the circle's start and stop
+                pads.learn(learn - 1, raw); letGo(); stopLearning(p);
+            }
+            player->noteOn(ch, pads.translate(raw), float(e.velocity()) / 127.0f);
+            return;
+        }
+        if (e.isNoteOff()) { player->release(ch, pads.translate(e.note())); return; }
         if (e.isPitchBend()) { bend = float(e.pitchBend()) / 8192.0f; return; }
         if (e.isAftertouch()) { player->chPress[ch] = float(e.data[1]) / 127.0f; return; }
-        if (e.status() == 0xA0) { player->poly(ch, e.data[1] & 127, float(e.data[2]) / 127.0f); return; }
+        if (e.status() == 0xA0) { player->poly(ch, pads.translate(e.data[1]), float(e.data[2]) / 127.0f); return; }
         if (!e.isController()) return;
         const int cc = e.controller(), v = e.controllerValue();
         if (cc == 1) player->wheel = float(v) / 127.0f;
@@ -230,10 +257,36 @@ class Handz : public mpc::Plugin {
         }
         std::fill(shown, shown + NSEAT, -1);
         drums->reset(sr); player->reset(); fx->reset(sr);
+        int first[SOUNDS];
+        for (int a = 0; a < SOUNDS; a++) first[a] = 36 + a;
+        pads.start(mpc::detail::computePluginFolder(), first, SOUNDS);
+    }
+
+    // The project: this plugin has no extra state of its own, so it is the pad map alone.
+    void saveExtraState(std::vector<uint8_t>& out) override { pads.save(out); }
+    void loadExtraState(const uint8_t* data, size_t size) override { pads.load(data, size); }
+    // Host's thread, before the SDK handles effSetChunk: a project without a pad map means "as built".
+    void beforeChunk(const void* ptr, VstIntPtr size) {
+        if (!ptr || size < 12 || std::memcmp(ptr, "MPCP", 4) != 0) return;
+        pads.clear();
+        const uint8_t* b = static_cast<const uint8_t*>(ptr) + 8;          // how many parameters it holds: 0.1.0 had no Learn
+        if ((b[0] | b[1] << 8 | b[2] << 16 | uint32_t(b[3]) << 24) <= uint32_t(klearn)) set(klearn, 0);
     }
 
     bool formatValue(int index, float value, std::string& out) override {
         if (index >= Count) return false;
+        if (index == klearn) return false;                               // its choice's own name
+        if (index >= kpad0 && index < kpad0 + SOUNDS) {
+            const int n = whole(value);
+            char t[16];
+            if (n >= 128) out = "None";
+            else {
+                if (n >= 36 && n < 100) std::snprintf(t, sizeof t, "%c%02d", 'A' + (n - 36) / 16, 1 + (n - 36) % 16);
+                else std::snprintf(t, sizeof t, "Note %d", n);
+                out = t;
+            }
+            return true;
+        }
         if (index >= kSound) { out.clear(); return true; }               // the finger and the ripples: no text
         char b[32];
         const int n = whole(value);
@@ -280,6 +333,7 @@ class Handz : public mpc::Plugin {
             closeG = p[kclose] * 0.0118f; roomG = p[krmic] * 0.01f;
             for (int j = 0; j < 4; j++) micAge[j] = 400;
         }
+        waiting(p, ctx.numFrames);
         Song song;
         song.bpm = bpm; song.playing = t.playing && t.ppqValid && std::isfinite(t.ppqPos) && std::fabs(t.ppqPos) < 1e7;
         const double start = song.playing ? t.ppqPos : 0.0, perSample = bpm / (60.0 * sr);
@@ -287,7 +341,7 @@ class Handz : public mpc::Plugin {
         finger(p, ctx.numFrames);
         int event = 0, done = 0;
         while (done < ctx.numFrames) {
-            while (event < ctx.numMidiEvents && ctx.midi[event].sampleOffset <= done) midi(ctx.midi[event++]);
+            while (event < ctx.numMidiEvents && ctx.midi[event].sampleOffset <= done) midi(ctx.midi[event++], p);
             drums->ctl.fine = p[ktune] * 0.01f + 2.0f * bend;
             int n = std::min(TICK, ctx.numFrames - done);
             if (event < ctx.numMidiEvents) n = std::min(n, std::max(1, ctx.midi[event].sampleOffset - done));
@@ -303,8 +357,9 @@ class Handz : public mpc::Plugin {
             }
             done += n;
         }
-        while (event < ctx.numMidiEvents) midi(ctx.midi[event++]);
+        while (event < ctx.numMidiEvents) midi(ctx.midi[event++], p);
         show(ctx.numFrames);
+        showPads();
     }
 
     // for the probe
@@ -312,4 +367,20 @@ class Handz : public mpc::Plugin {
     Player& hands() { return *player; }
     Fx& effects() { return *fx; }
 };
-GC_PLUGIN_ENTRY(Handz)
+#ifndef HANDZ_PROBE
+// GC_PLUGIN_ENTRY's, plus a look at effSetChunk before the SDK handles it.
+namespace {
+VstIntPtr handzDispatcher(AEffect* e, VstInt32 opcode, VstInt32 index, VstIntPtr value, void* ptr, float opt) {
+    if (opcode == effSetChunk && e != nullptr && e->object != nullptr) static_cast<Handz*>(static_cast<mpc::Plugin*>(e->object))->beforeChunk(ptr, value);
+    return gc::PresetReporting<Handz>::dispatcher(e, opcode, index, value, ptr, opt);
+}
+}  // namespace
+extern "C" MPC_EXPORT AEffect* VSTPluginMain(audioMasterCallback host) {
+    AEffect* e = gc::PresetReporting<Handz>::create(host);
+    if (e != nullptr) e->dispatcher = &handzDispatcher;
+    return e;
+}
+#if defined(__APPLE__)
+extern "C" MPC_EXPORT AEffect* main_macho(audioMasterCallback host) { return VSTPluginMain(host); }
+#endif
+#endif

@@ -4,10 +4,13 @@
 // shaker back and forth, the finger, the ripples, 16 pads at once.  groove: onsets on their microtiming.  parts: every knob does
 // something.  bank: every program audible, bounded, balanced and ends; writes build/levels0..3.txt.  stress, speed.
 #define GC_PLUGIN_ENTRY(X)
+#define HANDZ_PROBE
 #include "../src/Handz.cpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
+#include <thread>
 #include <string>
 using E = mpc::MidiEvent;
 using Clock = std::chrono::steady_clock;
@@ -602,6 +605,49 @@ static void speed() {
     time("worst: 16 pads and 8 keys rolling, the circle full, every effect");
 }
 
+// The PADS page: swap, Reset All, the project's state, an old project, pads.dat.
+static void remap() {
+#if defined(_WIN32)
+    _putenv_s("MPC_PLUGIN_FOLDER", "build/padtest");
+#else
+    setenv("MPC_PLUGIN_FOLDER", "build/padtest", 1);
+#endif
+    std::filesystem::create_directories("build/padtest");
+    std::remove("build/padtest/pads.dat");
+    fresh(0); block(128);
+    auto shown = [&](int a) { return int(std::floor(plugin->get(kpad0 + a) + 0.5f)); };
+    auto plays = [&](int note, int sound) {                        // which surface and stroke a pad strikes
+        plugin->hands().reset(); block(128, {E::noteOn(0, note, 100)});
+        bool ok = false; for (auto& k : plugin->hands().held) if (k.on) ok = k.h.surf == sound % 4 && k.h.stroke == sound / 4;
+        block(128, {E::noteOff(0, note)}); return ok;
+    };
+    auto learn = [&](int sound, int note) { setp(klearn, float(sound + 1)); block(128); block(128, {E::noteOn(0, note, 100)}); block(128, {E::noteOff(0, note)}); };
+    check(shown(0) == 36 && shown(5) == 41, "read-outs start as built");
+    const std::vector<uint8_t> built = plugin->internalSaveState();
+    learn(0, 41);
+    check(int(plugin->get(klearn) + 0.5f) == 0, "learning ends on the hit");
+    check(shown(0) == 41 && shown(5) == 36, "A Low and B Open swapped on the screen");
+    check(plays(41, 0) && plays(36, 5), "and in the sound");
+    plugin->setProgram(3); block(128); check(shown(0) == 41 && plays(41, 0), "a program keeps the pads");
+    setp(klearn, 1); block(128); block(128, {E::noteOn(0, 35, 100)});
+    check(int(plugin->get(klearn) + 0.5f) == 1 && shown(0) == 41, "the circle's notes are not learnt");
+    for (int i = 0; i < int(10.5 * rate / 512); i++) block(512);
+    check(int(plugin->get(klearn) + 0.5f) == 0, "a forgotten wait ends");
+    const std::vector<uint8_t> swapped = plugin->internalSaveState();
+    setp(klearn, 17); block(128); block(128);
+    check(shown(0) == 36 && shown(5) == 41 && plays(36, 0), "Reset All");
+    auto load = [&](const std::vector<uint8_t>& s) { plugin->beforeChunk(s.data(), VstIntPtr(s.size())); plugin->internalLoadState(s.data(), s.size()); plugin->reset(); block(128); };
+    load(swapped); check(shown(0) == 41 && plays(41, 0), "a project brings its pads back");
+    // an old project: the same chunk with no extra state at all, as 0.1.0 wrote it
+    std::vector<uint8_t> old = built; old.resize(old.size() - 132);
+    std::memset(old.data() + old.size() - 4, 0, 4);
+    load(old); check(shown(0) == 36 && plays(36, 0), "an old project is as built");
+    learn(0, 41); std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    delete plugin; plugin = nullptr; fresh(0); block(128);
+    check(shown(0) == 41, "a new Handz starts with the player's pads");
+    std::remove("build/padtest/pads.dat");
+}
+
 int main(int argc, char** argv) {
     bool save = false; std::vector<std::string> want;
     for (int i = 1; i < argc; i++) if (!std::strcmp(argv[i], "--wav")) save = true; else want.push_back(argv[i]);
@@ -617,6 +663,7 @@ int main(int argc, char** argv) {
         if (on(("parts" + n).c_str())) parts(i);
         if (on(("bank" + n).c_str())) bank(save, i);
     }
+    if (on("remap")) remap();
     if (on("stress")) stress();
     if (on("speed")) speed();
     std::printf("probe: %s\n", fails ? "FAILURES above" : "all checks passed");

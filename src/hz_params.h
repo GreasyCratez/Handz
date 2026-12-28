@@ -2,7 +2,7 @@
 #pragma once
 #include "mpc_plugin.h"
 namespace hz {
-enum Param { kvolume, kinsta, kinstb, kinstc, kinstd, kskin, kring, kpdepth, kroom, ktunea, kringa, klevela, kpana, ktuneb, kringb, klevelb, kpanb, ktunec, kringc, klevelc, kpanc, ktuned, kringd, kleveld, kpand, ktonea, kspota, kdampa, kbodya, ktoneb, kspotb, kdampb, kbodyb, ktonec, kspotc, kdampc, kbodyc, ktoned, kspotd, kdampd, kbodyd, kpglide, kwheel, katouch, kroll, krrate, krloose, kflam, khmatch, khuman, kdyn, kcurve, kkseat, kkstroke, ktrans, ktune, kpattern, kstart, kgsync, kgtempo, kdensity, kswing, kfeel, kfill, kghuman, kglevel, kaccent, kgpress, kmutea, kmuteb, kmutec, kmuted, ksymp, kthump, kwood, kspread, kclose, krmic, kmdist, kprox, kdrive, kbass, ktreble, ksqueeze, ktape, kwow, khiss, khcut, krsize, krdamp, kair, kemix, ketime, kefb, ketone, kwidth, kpadx, kpady, kripa, kripb, kripc, kripd, Count };
+enum Param { kvolume, kinsta, kinstb, kinstc, kinstd, kskin, kring, kpdepth, kroom, ktunea, kringa, klevela, kpana, ktuneb, kringb, klevelb, kpanb, ktunec, kringc, klevelc, kpanc, ktuned, kringd, kleveld, kpand, ktonea, kspota, kdampa, kbodya, ktoneb, kspotb, kdampb, kbodyb, ktonec, kspotc, kdampc, kbodyc, ktoned, kspotd, kdampd, kbodyd, kpglide, kwheel, katouch, kroll, krrate, krloose, kflam, khmatch, khuman, kdyn, kcurve, kkseat, kkstroke, ktrans, ktune, kpattern, kstart, kgsync, kgtempo, kdensity, kswing, kfeel, kfill, kghuman, kglevel, kaccent, kgpress, kmutea, kmuteb, kmutec, kmuted, ksymp, kthump, kwood, kspread, kclose, krmic, kmdist, kprox, kdrive, kbass, ktreble, ksqueeze, ktape, kwow, khiss, khcut, krsize, krdamp, kair, kemix, ketime, kefb, ketone, kwidth, kpadx, kpady, kripa, kripb, kripc, kripd, klearn, kpad0, kpad1, kpad2, kpad3, kpad4, kpad5, kpad6, kpad7, kpad8, kpad9, kpad10, kpad11, kpad12, kpad13, kpad14, kpad15, Count };
 constexpr int kSound = kpadx, kLevels = 4, kInstruments = 25, kPatterns = 24;
 // the four drums on the screen, in pixels of the touch pad (y down): centre, radius, the ghost button and its radius
 constexpr float kPadW = 664.0f, kPadH = 524.0f;
@@ -112,8 +112,25 @@ inline mpc::Param descriptor(int i) {
     case 99: return mpc::floatParam("ripb","Ripple B",0,1,0,"",0);
     case 100: return mpc::floatParam("ripc","Ripple C",0,1,0,"",0);
     case 101: return mpc::floatParam("ripd","Ripple D",0,1,0,"",0);
+    case 102: return mpc::choiceParam("learn","Learn",{"Off","A Low","B Low","C Low","D Low","A Open","B Open","C Open","D Open","A Slap","B Slap","C Slap","D Slap","A Ghost","B Ghost","C Ghost","D Ghost","Reset All"},0);
+    case 103: return mpc::intParam("pad0","Pad A Low",0,128,36,"");
+    case 104: return mpc::intParam("pad1","Pad B Low",0,128,37,"");
+    case 105: return mpc::intParam("pad2","Pad C Low",0,128,38,"");
+    case 106: return mpc::intParam("pad3","Pad D Low",0,128,39,"");
+    case 107: return mpc::intParam("pad4","Pad A Open",0,128,40,"");
+    case 108: return mpc::intParam("pad5","Pad B Open",0,128,41,"");
+    case 109: return mpc::intParam("pad6","Pad C Open",0,128,42,"");
+    case 110: return mpc::intParam("pad7","Pad D Open",0,128,43,"");
+    case 111: return mpc::intParam("pad8","Pad A Slap",0,128,44,"");
+    case 112: return mpc::intParam("pad9","Pad B Slap",0,128,45,"");
+    case 113: return mpc::intParam("pad10","Pad C Slap",0,128,46,"");
+    case 114: return mpc::intParam("pad11","Pad D Slap",0,128,47,"");
+    case 115: return mpc::intParam("pad12","Pad A Ghost",0,128,48,"");
+    case 116: return mpc::intParam("pad13","Pad B Ghost",0,128,49,"");
+    case 117: return mpc::intParam("pad14","Pad C Ghost",0,128,50,"");
+    case 118: return mpc::intParam("pad15","Pad D Ghost",0,128,51,"");
     default: return {};
     }
 }
-constexpr const char* unitOf[] = {"dB","","","","","","","%","%","st","","dB","","st","","dB","","st","","dB","","st","","dB","","","","%","%","","","%","%","","","%","%","","","%","%","ms","","","","Hz","%","ms","%","%","%","","","","st","ct","","","","BPM","%","%","%","","%","dB","%","%","","","","","%","%","%","%","%","%","%","%","%","dB","dB","%","%","%","%","Hz","%","%","%","%","","%","%","%","","","","","",""};
+constexpr const char* unitOf[] = {"dB","","","","","","","%","%","st","","dB","","st","","dB","","st","","dB","","st","","dB","","","","%","%","","","%","%","","","%","%","","","%","%","ms","","","","Hz","%","ms","%","%","%","","","","st","ct","","","","BPM","%","%","%","","%","dB","%","%","","","","","%","%","%","%","%","%","%","%","%","dB","dB","%","%","%","%","Hz","%","%","%","%","","%","%","%","","","","","","","","","","","","","","","","","","","","","","",""};
 }

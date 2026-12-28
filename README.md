@@ -1,4 +1,4 @@
-# GreasyCratez Handz 0.1.0
+# GreasyCratez Handz 0.2.0
 
 ![Handz](docs/screenshots/handz.png)
 
@@ -19,6 +19,11 @@ Nothing is sampled. By GreasyCratez. MIT.
 - **Press:** channel or poly aftertouch, or the mod wheel, leans on the head and bends it up (tabla, talking drum, udu most).
 - **The circle:** 24 grooves. Start Off, Key (note 35 or 34 starts and stops) or With Song; song tempo or its own.
 
+## Your own pads
+On PADS, tap a sound, then hit the pad you want: the two swap. A wait ends after 10 s; Reset All puts them back.
+The pads are saved in the project and in `pads.dat` in the plugin folder. They change incoming notes only, not the
+screen or the circle. Notes 34 and 35 are never learnt.
+
 ## Pages
 | Key | Page | What is there |
 |---|---|---|
@@ -30,6 +35,7 @@ Nothing is sampled. By GreasyCratez. MIT.
 | TABLE | TABLE | sympathy, thump, wood, width, close and room mics |
 | COLOUR | COLOUR | drive, tone, squeeze, tape |
 | COLOUR (2nd) | SPACE | room, echo, output |
+| F6 | PADS | move a sound to another pad |
 
 64 programs. Program 0 "Warm Circle" plays a tumbao when you press note 35.
 
@@ -62,6 +68,7 @@ Plugin Support. It is an instrument, so it does not run on the MPC Sample.
 
 ## Changes
 
+- **0.2.0** (2026-12-28): the PADS page (your own pads).
 - **0.1.0** (2026-12-23): first public release.
 
 ## Contact

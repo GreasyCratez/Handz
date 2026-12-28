@@ -28,7 +28,7 @@ sdk = Path(os.getenv("MPC_SDK", here.parents[2]))
 sys.path.insert(0, str(sdk / "tools"))
 from gen_ui import (  # noqa: E402
     Obj, obj, entry, component_definition as comp, action,
-    knob_filmstrip_data, overlay_component, knob_overlay_data, dump_json,
+    knob_filmstrip_data, overlay_component, knob_overlay_data, dump_json, button_data, hit_button, HIT_IMAGE,
 )
 import art, gc_mark, panel  # noqa: E402,F401  # gc_mark prints the Greasy.wtf mark via panel_paint.py
 import panel_geom as G  # noqa: E402
@@ -237,8 +237,41 @@ def finish(name, groups, boxes):
     im.convert("RGB").save(args.preview / ("%d-%s (Q-Link frames).png" % (num + 1, name)))
 
 
+def lit_tile():
+    """The tile that waits for its pad: a pale frame and a pale wash."""
+    (x0, y0, x1, y1), _ = G.tiles()[0]
+    im = Image.new("RGBA", (x1 - x0, y1 - y0))
+    ImageDraw.Draw(im).rounded_rectangle((1, 1, x1 - x0 - 2, y1 - y0 - 2), 10, fill=G.ACCENT + (110,), outline=G.ACCENT + (255,), width=7)
+    return im
+
+
+def the_pads():
+    asset(HIT_IMAGE, lambda: Image.new("RGBA", (8, 8)))
+    asset("tile_on.png", lit_tile)
+    learn = ID["learn"]
+    count = len(panel.params[learn][7])
+    for n, (box, glass) in enumerate(G.tiles()):
+        x0, y0, x1, y1 = box
+        name = panel.params[ID["pad%d" % n]][1] if n < 16 else "Reset All"
+        remap = [("Data", handle(learn))]
+        kids.append(entry("lit " + name, "Button", button_data("tile_on.png", HIT_IMAGE, n + 1, count), rect(x0, y0, x1 - x0, y1 - y0),
+                          "No", "Show", "Always", remap))
+        if n < 16:
+            gx0, gy0, gx1, gy1 = glass
+            ImageDraw.Draw(bg).rounded_rectangle(glass, 8, fill=(28, 16, 12))      # dark glass under the live pad name
+            kids.append(entry(name, "Label", value_label(WARM, 34, "horizontallyCentred"), rect(gx0 + 4, gy0, gx1 - gx0 - 8, gy1 - gy0),
+                              "No", "Show", "Always", remap=[("Data", handle(ID["pad%d" % n]))]))
+            s = "A%02d" % (n + 1)
+            f = art.font(24, "bold")
+            ImageDraw.Draw(fg).text(((gx0 + gx1) / 2.0, (gy0 + gy1) / 2.0), s, font=f, fill=WARM, anchor="mm")
+        kids.append(hit_button("tap " + name, n + 1, count, rect(x0, y0, x1 - x0, y1 - y0), remap))
+        touch.append((len(tabs), name, x0, y0, x1 - x0, y1 - y0))
+
+
 def build_page(name):
     begin(name)
+    if name == "PADS":
+        the_pads()
     if name == "PLAY":
         the_table()
     groups, boxes = [], []
