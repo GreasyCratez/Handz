@@ -59,7 +59,20 @@ Most mode ratios, decay times and contact times are estimates. Patterns marked "
 
 Copy the folder `GreasyCratez - VST - Handz` into a `VST2 Plugins` folder on a drive of your MPC. The MPC needs MPC OS
 3.10.1 or later, and External plugins switched on: Preferences → Enhancements (Beta) → Enable Enhancements and External
-Plugin Support. It is an instrument, so it does not run on the MPC Sample.
+Plugin Support. It is an instrument, so it does not run on the MPC Sample's own firmware.
+
+## MPC Sample with Melodee
+
+![Handz on the MPC Sample](docs/screenshots/handz-mpc-sample.png)
+
+A screen for [Melodee](https://github.com/keremimo/melodee-sample), the community firmware by keremimo. Made for Handz 0.2.0.
+
+1. Download [Handz-Panel-0.1.0.zip](https://github.com/GreasyCratez/Handz/raw/main/mpc-sample/Handz-Panel-0.1.0.zip) and unzip it.
+2. Copy the `Handz Panel` folder to `Melodee/Plugin Screens/` on the card.
+3. Open a Handz track, then Stage > PANEL.
+
+K1 to K3 turn the lit row, the wheel picks the row, \- and + change the page. The touch drums and the PADS page are not on it.
+**Not yet run on an MPC Sample.** It was tested on a PC in a stand-in for Melodee. The panel kit is by Kerem Kilic (Ellic Studio), MIT.
 
 ## Build
 `python tools/build_all.py`. The plates and instrument pictures are checked in; to re-bake them:
